@@ -1294,7 +1294,8 @@
     .research-board[data-active="latent"] [data-route~="latent"],
     .research-board[data-active="phase"] [data-route~="phase"],
     .research-board[data-active="incremental"] [data-route~="incremental"],
-    .research-board[data-active="intent"] [data-route~="intent"] {
+    .research-board[data-active="intent"] [data-route~="intent"],
+    .research-board[data-active="touch"] [data-route~="touch"] {
       opacity: 0.95;
       stroke-width: 7;
       filter: drop-shadow(0 0 18px rgba(156, 224, 200, 0.42));
@@ -1667,6 +1668,36 @@
     .map-project-module--echomotion::before,
     .map-project-module--echomotion::after {
       display: none;
+    }
+
+    .map-project-module--compact {
+      --module-color: #72b8d6;
+      --x: 67%;
+      top: 21.5%;
+      width: auto;
+      min-width: 0;
+      min-height: 26px;
+      padding: 5px 10px;
+      justify-content: center;
+      text-align: center;
+      transform: translate(-50%, -50%);
+    }
+
+    .map-project-module--compact::before,
+    .map-project-module--compact::after {
+      display: none;
+    }
+
+    .map-project-module--compact strong {
+      font-size: 0.62rem;
+      font-weight: 800;
+      line-height: 1.15;
+      text-align: center;
+    }
+
+    .map-project-module--compact:hover,
+    .map-project-module--compact:focus-visible {
+      transform: translate(-50%, calc(-50% - 3px));
     }
 
     .map-project-module-copy {
@@ -2286,6 +2317,20 @@
       border-color: rgba(22, 75, 92, 0.22);
       background: #1a6b78;
       box-shadow: 0 12px 34px rgba(26, 107, 120, 0.22);
+    }
+
+    .project-modal-abstract--touch {
+      color: #1d4e66;
+      background:
+        radial-gradient(circle at 24% 28%, rgba(255, 255, 255, 0.78), transparent 26%),
+        linear-gradient(135deg, #dff0f8, #e6eef5 56%, #e1f3ef);
+    }
+
+    .project-modal-abstract--touch b {
+      color: #fffdf8;
+      border-color: rgba(29, 78, 102, 0.22);
+      background: #2f7da3;
+      box-shadow: 0 12px 34px rgba(47, 125, 163, 0.22);
     }
 
     .project-modal-body {
@@ -3096,6 +3141,13 @@
       .map-project-module--incremental:hover,
       .map-project-module--incremental:focus-visible {
         transform: translateX(-50%) translateY(-4px);
+      }
+
+      .map-project-module--compact {
+        --x: 50%;
+        top: calc(35% - 14px);
+        width: auto;
+        transform: translate(-50%, -50%);
       }
 
       .map-project-module[data-project="autospeed"] {
@@ -4326,7 +4378,7 @@
             </defs>
             <path class="route-line" data-route="observe dynamics action" stroke="#15cdbc" d="M150 222 C240 241 420 278 510 296 C630 302 725 266 820 222"></path>
             <path class="route-line" data-route="observe dynamics fusion phase" stroke="#dc6d4f" d="M150 212 C265 152 395 118 520 118"></path>
-            <path class="route-line secondary" data-route="dynamics fusion action" stroke="#72b8d6" d="M508 296 C512 228 516 165 520 118 C640 118 735 160 820 220"></path>
+            <path class="route-line secondary" data-route="dynamics fusion action touch" stroke="#72b8d6" d="M508 296 C512 228 516 165 520 118 C640 118 735 160 820 220"></path>
             <path class="route-line secondary" data-route="observe latent" stroke="#8ccf74" marker-end="url(#latent-arrow)" d="M150 248 C240 345 320 426 405 466"></path>
             <path class="route-line secondary" data-route="observe latent incremental" stroke="#4cc39b" marker-end="url(#latent-arrow)" d="M265 344 C315 362 360 398 405 456"></path>
             <path class="route-line secondary" data-route="dynamics latent" stroke="#8ccf74" marker-end="url(#latent-arrow)" d="M510 326 C512 368 516 402 518 428"></path>
@@ -4397,6 +4449,10 @@
             <span class="node-meta" data-i18n="node.fusion.meta">Multimodal Alignment</span>
             <p class="node-detail" data-i18n="node.fusion.detail">Transforms heterogeneous inputs into comparable feature representations.</p>
           </article>
+
+          <button class="map-project-module map-project-module--compact" type="button" data-topic="touch" data-project="touchcompass" aria-haspopup="dialog" data-i18n-aria="map.touch.aria" aria-label="Open Visuo-Tactile project details">
+            <strong data-i18n-html="map.touch.title">Visuo<br>Tactile</strong>
+          </button>
 
           <article class="map-node" data-topic="action" tabindex="0">
             <span class="node-core" aria-hidden="true">
@@ -4532,6 +4588,16 @@
             <span class="project-open" aria-hidden="true">↗</span>
           </button>
 
+          <button class="project-tile theme-blue" type="button" data-project="touchcompass" aria-haspopup="dialog">
+            <span class="project-tile-copy">
+              <span class="project-eyebrow">arXiv 2026</span>
+              <strong>Touch in the Loop</strong>
+              <span data-i18n="tile.touch.desc">Hierarchical visuo-tactile world action model and TouchAtlas dataset for contact-rich manipulation.</span>
+            </span>
+            <span class="project-tile-metric" data-i18n="tile.touch.metric">32K trajectories · 105 tasks</span>
+            <span class="project-open" aria-hidden="true">↗</span>
+          </button>
+
           <button class="project-tile theme-violet" type="button" data-project="bpp" aria-haspopup="dialog">
             <span class="project-tile-copy">
               <span class="project-eyebrow" data-i18n="tile.bpp.eyebrow">NeurIPS 2026 · Under Review</span>
@@ -4585,6 +4651,11 @@
             </li>
             <li class="reference-item">
               <span class="reference-index">07</span>
+              <p class="reference-citation">M. Liu, C. Gao, Y. Zheng, Y. Zang, <strong>Q. Hu</strong>, Y. Zheng, Y. Hong, Z. Yang, S. Yan, S. Liu, and W. Ding, “Touch in the Loop: Hierarchical Visuo-Tactile World Action Models for Contact-Rich Manipulation,” <em>arXiv preprint arXiv:2612.13532</em>, 2026.</p>
+              <a class="reference-link" href="https://arxiv.org/abs/2612.13532" target="_blank" rel="noreferrer">arXiv ↗</a>
+            </li>
+            <li class="reference-item">
+              <span class="reference-index">08</span>
               <p class="reference-citation">J. Wei, S. Yuan, P. Li, <strong>Q. Hu</strong>, Z. Gan, and W. Ding, “OccLLaMA: An Occupancy-Language-Action Generative World Model for Autonomous Driving,” in <em>IEEE International Conference on Robotics and Automation (ICRA)</em>, 2026. arXiv:2409.03272.</p>
               <a class="reference-link" href="https://arxiv.org/abs/2409.03272" target="_blank" rel="noreferrer">arXiv ↗</a>
             </li>
@@ -4780,6 +4851,27 @@
           <div><h3 data-i18n="modal.contrib">My contribution</h3><p data-i18n="memorydp.contrib">Second author, contributing to the memory-augmented policy formulation, benchmark evaluation across SABench and RMBench, and real-world AgileX Piper manipulation experiments.</p></div>
         </div>
         <div class="project-modal-links"><a href="https://memorydp.github.io/" target="_blank" rel="noreferrer" data-i18n="link.page">Project Page ↗</a><a href="https://arxiv.org/abs/2612.20459" target="_blank" rel="noreferrer" data-i18n="link.paper">Paper ↗</a><a href="https://github.com/MemoryDP/MemoryDP" target="_blank" rel="noreferrer" data-i18n="link.code">Code ↗</a></div>
+      </div>
+    </article>
+  </template>
+
+  <template id="project-touchcompass">
+    <article class="project-detail-view">
+      <div class="project-modal-abstract project-modal-abstract--touch" aria-hidden="true"><span data-i18n="touch.vision">VISION + TOUCH</span><i></i><b>TouchCompass</b><i></i><span data-i18n="touch.action">CLOSED-LOOP ACTION</span></div>
+      <div class="project-modal-body">
+        <p class="project-modal-kicker" data-i18n="touch.kicker">arXiv 2026 · Visuo-Tactile Manipulation</p>
+        <h2 id="project-dialog-title" data-i18n="touch.title">Touch in the Loop: Hierarchical Visuo-Tactile World Action Models</h2>
+        <p class="project-modal-summary" data-i18n="touch.summary">Introduces TouchAtlas, a large-scale vision-tactile-language-action dataset with 32,081 multimodal trajectories across 105 tasks and 26 contact behaviors, and TouchCompass, a hierarchical visuo-tactile world action model that closes the tactile feedback loop across execution and prediction timescales.</p>
+        <div class="project-modal-metrics">
+          <div><strong>32,081</strong><span data-i18n-html="touch.m1">multimodal trajectories<br>in TouchAtlas</span></div>
+          <div><strong>105</strong><span data-i18n-html="touch.m2">tasks across<br>26 contact behaviors</span></div>
+          <div><strong data-i18n="touch.strong">3-scale</strong><span data-i18n-html="touch.m3">hierarchical tactile<br>feedback loop</span></div>
+        </div>
+        <div class="project-modal-columns">
+          <div><h3 data-i18n="modal.core">Core design</h3><p data-i18n="touch.core">A slow-timescale visuo-tactile world action model jointly predicts future images, touch, and actions, while faster intermediate and reactive modules leverage live tactile feedback to correct ongoing action chunks and carry contact state forward.</p></div>
+          <div><h3 data-i18n="modal.contrib">My contribution</h3><p data-i18n="touch.contrib">Contributed to the TouchAtlas dataset and TouchCompass hierarchical visuo-tactile manipulation framework, validated on real-world contact-rich tasks with perturbations and unseen objects.</p></div>
+        </div>
+        <div class="project-modal-links"><a href="https://bl9cksheep.github.io/touch-in-the-loop/" target="_blank" rel="noreferrer" data-i18n="link.page">Project Page ↗</a><a href="https://arxiv.org/abs/2612.13532" target="_blank" rel="noreferrer" data-i18n="link.paper">Paper ↗</a></div>
       </div>
     </article>
   </template>
@@ -5087,6 +5179,8 @@
           "map.intent.title": "Intent Learning",
           "map.echomotion.label": "Twin Semantics",
           "map.echomotion.title": "Echomotion",
+          "map.touch.aria": "Open Visuo-Tactile project details",
+          "map.touch.title": "Visuo<br>Tactile",
           "projects.kicker": "Selected Research",
           "projects.title": "Project List",
           "tile.pam.eyebrow": "IEEE RA-L · Lead Project",
@@ -5109,6 +5203,8 @@
           "tile.memorydp.metric": "96.8% SABench · 88.2% real",
           "tile.diffuview.desc": "3D-aware representations through multi-view diffusion pretraining.",
           "tile.diffuview.metric": "Nearly +20% under view shifts",
+          "tile.touch.desc": "Hierarchical visuo-tactile world action model and TouchAtlas dataset for contact-rich manipulation.",
+          "tile.touch.metric": "32K trajectories · 105 tasks",
           "tile.bpp.eyebrow": "NeurIPS 2026 · Under Review",
           "tile.bpp.desc": "View-invariant motion representations without depth or calibration.",
           "tile.bpp.metric": "91.9% across LIBERO",
@@ -5211,6 +5307,17 @@
           "diffuview.core": "Conditional multiview diffusion learns cross-view correspondences and implicit scene geometry. The pretrained U-Net then provides robust visual features to a task-conditioned action policy.",
           "diffuview.contrib": "Contributed to the imitation-learning codebase and led the full Franka real-robot pipeline: hardware setup, teleoperation mapping, data collection, preprocessing, training, and policy evaluation.",
           "diffuview.link": "CVPR Paper ↗",
+          "touch.vision": "VISION + TOUCH",
+          "touch.action": "CLOSED-LOOP ACTION",
+          "touch.kicker": "arXiv 2026 · Visuo-Tactile Manipulation",
+          "touch.title": "Touch in the Loop: Hierarchical Visuo-Tactile World Action Models",
+          "touch.summary": "Introduces TouchAtlas, a large-scale vision-tactile-language-action dataset with 32,081 multimodal trajectories across 105 tasks and 26 contact behaviors, and TouchCompass, a hierarchical visuo-tactile world action model that closes the tactile feedback loop across execution and prediction timescales.",
+          "touch.m1": "multimodal trajectories<br>in TouchAtlas",
+          "touch.m2": "tasks across<br>26 contact behaviors",
+          "touch.strong": "3-scale",
+          "touch.m3": "hierarchical tactile<br>feedback loop",
+          "touch.core": "A slow-timescale visuo-tactile world action model jointly predicts future images, touch, and actions, while faster intermediate and reactive modules leverage live tactile feedback to correct ongoing action chunks and carry contact state forward.",
+          "touch.contrib": "Contributed to the TouchAtlas dataset and TouchCompass hierarchical visuo-tactile manipulation framework, validated on real-world contact-rich tasks with perturbations and unseen objects.",
           "bpp.viewA": "VIEW A",
           "bpp.motion": "GLOBAL MOTION",
           "bpp.viewB": "VIEW B",
@@ -5293,6 +5400,8 @@
           "map.intent.title": "意图学习",
           "map.echomotion.label": "Echomotion",
           "map.echomotion.title": "孪生语义",
+          "map.touch.aria": "打开 Visuo-Tactile 项目详情",
+          "map.touch.title": "Visuo<br>Tactile",
           "projects.kicker": "精选研究",
           "projects.title": "把研究落到实处。",
           "tile.pam.eyebrow": "IEEE RA-L · 已发表",
@@ -5315,6 +5424,8 @@
           "tile.memorydp.metric": "SABench 96.8% · 真机 88.2%",
           "tile.diffuview.desc": "用多视角扩散预训练得到三维感知表征。",
           "tile.diffuview.metric": "视角变化下接近 +20%",
+          "tile.touch.desc": "面向丰富接触操作的分层视触觉世界动作模型与 TouchAtlas 数据集。",
+          "tile.touch.metric": "3.2 万条轨迹 · 105 项任务",
           "tile.bpp.eyebrow": "NeurIPS 2026 · 审稿中",
           "tile.bpp.desc": "不依赖深度或标定的视角不变运动表征。",
           "tile.bpp.metric": "LIBERO 平均 91.9%",
@@ -5417,6 +5528,17 @@
           "diffuview.core": "条件多视角扩散学习跨视角对应和隐式场景几何。预训练后的 U-Net 再给任务条件的动作策略提供更稳的视觉特征。",
           "diffuview.contrib": "我参与了模仿学习代码，并负责完整的 Franka 真机流程：硬件、遥操作映射、采集、预处理、训练和策略评估。",
           "diffuview.link": "CVPR 论文 ↗",
+          "touch.vision": "视觉 + 触觉",
+          "touch.action": "闭环动作",
+          "touch.kicker": "arXiv 2026 · 视触觉操作",
+          "touch.title": "Touch in the Loop：分层视触觉世界动作模型",
+          "touch.summary": "提出大规模视触觉语言动作数据集 TouchAtlas（涵盖 105 项任务、26 类接触行为的 32,081 条多模态轨迹），以及分层视触觉世界动作模型 TouchCompass，在预测与执行多尺度上闭合触觉反馈环路。",
+          "touch.m1": "条多模态轨迹<br>（TouchAtlas）",
+          "touch.m2": "项任务，覆盖<br>26 类接触行为",
+          "touch.strong": "三尺度",
+          "touch.m3": "分层触觉<br>反馈闭环",
+          "touch.core": "慢时间尺度视触觉世界动作模型联合预测未来图像、触觉与动作；更快的中间与反应式模块利用实时触觉反馈修正当前动作块并延续接触状态。",
+          "touch.contrib": "参与 TouchAtlas 数据集与 TouchCompass 分层视触觉操作框架研究，并在含接触扰动与未见物体的真实接触密集任务上完成验证。",
           "bpp.viewA": "视角 A",
           "bpp.motion": "全局运动",
           "bpp.viewB": "视角 B",
