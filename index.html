@@ -555,7 +555,7 @@
 
     .research-board {
       position: relative;
-      min-height: 620px;
+      min-height: 740px;
       margin-top: 38px;
       border: 1px solid transparent;
       border-radius: 8px;
@@ -658,11 +658,19 @@
       animation: frameSweep 1.8s var(--ease-out) both;
     }
 
-    .research-spatial-toggle {
+    .research-board-controls {
       position: absolute;
       left: 24px;
       top: -18px;
       z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .research-spatial-toggle,
+    .research-works-toggle {
       min-height: 36px;
       display: inline-flex;
       align-items: center;
@@ -679,11 +687,14 @@
       letter-spacing: 0.04em;
       cursor: pointer;
       backdrop-filter: blur(14px);
-      transition: color 220ms ease, background 220ms ease, border-color 220ms ease, transform 260ms var(--ease-out);
+      transition: color 220ms ease, background 220ms ease, border-color 220ms ease, transform 260ms var(--ease-out), box-shadow 220ms ease;
     }
 
     .research-spatial-toggle:hover,
-    .research-spatial-toggle:focus-visible {
+    .research-spatial-toggle:focus-visible,
+    .research-works-toggle:hover,
+    .research-works-toggle:focus-visible,
+    .research-board.is-highlighting-works .research-works-toggle {
       color: #101719;
       border-color: #9ce0c8;
       outline: none;
@@ -691,7 +702,12 @@
       transform: translateY(-2px);
     }
 
-    .research-spatial-toggle svg {
+    .research-board.is-highlighting-works .research-works-toggle {
+      box-shadow: 0 14px 34px rgba(156, 224, 200, 0.28);
+    }
+
+    .research-spatial-toggle svg,
+    .research-works-toggle svg {
       width: 17px;
       height: 17px;
       flex: 0 0 auto;
@@ -1260,6 +1276,13 @@
       animation-duration: 4.8s;
     }
 
+    .route-line--radiate {
+      stroke-width: 2;
+      opacity: 0.22;
+      stroke-dasharray: 4 10;
+      animation-duration: 5.2s;
+    }
+
     .research-board.is-previewing .route-line {
       opacity: 0.16;
     }
@@ -1268,7 +1291,10 @@
     .research-board[data-active="dynamics"] [data-route~="dynamics"],
     .research-board[data-active="fusion"] [data-route~="fusion"],
     .research-board[data-active="action"] [data-route~="action"],
-    .research-board[data-active="latent"] [data-route~="latent"] {
+    .research-board[data-active="latent"] [data-route~="latent"],
+    .research-board[data-active="phase"] [data-route~="phase"],
+    .research-board[data-active="incremental"] [data-route~="incremental"],
+    .research-board[data-active="intent"] [data-route~="intent"] {
       opacity: 0.95;
       stroke-width: 7;
       filter: drop-shadow(0 0 18px rgba(156, 224, 200, 0.42));
@@ -1388,34 +1414,34 @@
 
     .map-node[data-topic="observe"] {
       --node-color: #15cdbc;
-      --x: 18%;
-      --y: 34%;
+      --x: 15%;
+      --y: 30%;
     }
 
     .map-node[data-topic="dynamics"] {
       --node-color: #dc6d4f;
-      --x: 46%;
-      --y: 44%;
+      --x: 51%;
+      --y: 40%;
     }
 
     .map-node[data-topic="fusion"] {
       --node-color: #72b8d6;
       --x: 52%;
-      --y: 19%;
+      --y: 16%;
     }
 
     .map-node[data-topic="action"] {
       --node-color: #d975c6;
-      --x: 78%;
-      --y: 34%;
+      --x: 82%;
+      --y: 30%;
     }
 
     .map-project-module {
       --module-color: #15cdbc;
-      --x: 18%;
+      --x: 15%;
       position: absolute;
       left: var(--x);
-      top: calc(34% + 84px);
+      top: calc(30% + 84px);
       z-index: 5;
       width: 230px;
       min-height: 72px;
@@ -1463,13 +1489,14 @@
 
     .map-project-module[data-project="autospeed"] {
       --module-color: #dc6d4f;
-      --x: 78%;
+      --x: 82%;
+      top: calc(30% + 84px);
     }
 
     .map-project-module[data-project="lam"] {
       --module-color: #8ccf74;
       --x: 52%;
-      top: calc(72% - 36px);
+      top: calc(63% - 36px);
     }
 
     .map-project-module[data-project="lam"]::before,
@@ -1477,10 +1504,94 @@
       display: none;
     }
 
+    .map-project-module--bridge {
+      --module-color: #15cdbc;
+      --x: 33%;
+      top: 19.5%;
+      width: 176px;
+      min-height: 62px;
+      padding: 10px 38px 10px 13px;
+      transform: translate(-50%, -50%);
+    }
+
+    .map-project-module--bridge::before,
+    .map-project-module--bridge::after {
+      display: none;
+    }
+
+    .map-project-module--bridge strong {
+      font-size: 0.8rem;
+      line-height: 1.18;
+    }
+
+    .map-project-module--bridge .map-project-arrow {
+      right: 11px;
+      width: 22px;
+      height: 22px;
+      font-size: 0.82rem;
+    }
+
+    .map-project-module--bridge:hover,
+    .map-project-module--bridge:focus-visible {
+      transform: translate(-50%, calc(-50% - 4px));
+    }
+
+    .map-project-module--secondary {
+      --module-color: #15cdbc;
+      --x: 15%;
+      top: calc(30% + 174px);
+      width: 204px;
+      min-height: 54px;
+      padding: 9px 38px 9px 13px;
+      border-color: color-mix(in srgb, var(--module-color), transparent 64%);
+      background:
+        linear-gradient(90deg, color-mix(in srgb, var(--module-color), transparent 93%) 1px, transparent 1px),
+        color-mix(in srgb, var(--module-color), #101719 86%);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
+      opacity: 0.78;
+      transition: transform 260ms var(--ease-out), border-color 220ms ease, background 220ms ease, box-shadow 260ms var(--ease-out), opacity 220ms ease;
+    }
+
+    .map-project-module--secondary::before {
+      top: -18px;
+      height: 17px;
+      opacity: 0.55;
+    }
+
+    .map-project-module--secondary::after {
+      top: -21px;
+      width: 5px;
+      height: 5px;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--module-color), transparent 88%);
+    }
+
+    .map-project-module--secondary .map-project-label {
+      font-size: 0.62rem;
+      color: color-mix(in srgb, var(--module-color), #fff 36%);
+    }
+
+    .map-project-module--secondary strong {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: rgba(255, 253, 248, 0.86);
+    }
+
+    .map-project-module--secondary .map-project-arrow {
+      right: 12px;
+      width: 22px;
+      height: 22px;
+      font-size: 0.82rem;
+    }
+
+    .map-project-module--secondary:hover,
+    .map-project-module--secondary:focus-visible {
+      opacity: 1;
+    }
+
     .map-project-module--upcoming {
       --module-color: #d975c6;
-      --x: 78%;
-      top: calc(34% - 176px);
+      --x: 82%;
+      top: calc(30% - 176px);
       min-height: 88px;
       padding: 13px 46px 13px 15px;
     }
@@ -1494,6 +1605,68 @@
     .map-project-module--upcoming::after {
       top: auto;
       bottom: -35px;
+    }
+
+    .map-project-module--static {
+      cursor: default;
+      padding-right: 16px;
+    }
+
+    .map-project-module--incremental {
+      --module-color: #4cc39b;
+      --x: 34.5%;
+      top: 52%;
+      width: 158px;
+      min-height: 58px;
+      padding: 10px 14px;
+      transform: translate(-50%, -50%);
+    }
+
+    .map-project-module--incremental::before,
+    .map-project-module--incremental::after {
+      display: none;
+    }
+
+    .map-project-module--incremental strong {
+      font-size: 0.8rem;
+      line-height: 1.18;
+    }
+
+    .map-project-module--incremental:hover,
+    .map-project-module--incremental:focus-visible {
+      transform: translate(-50%, calc(-50% - 4px));
+    }
+
+    .map-project-module--intent {
+      --module-color: #8ea6a0;
+      --x: 52%;
+      top: 572px;
+      width: min(540px, calc(100% - 180px));
+      min-height: 58px;
+      padding: 12px 18px;
+      justify-content: flex-start;
+      background: rgba(16, 23, 25, 0.72);
+      border-color: rgba(255, 253, 248, 0.16);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14);
+    }
+
+    .map-project-module--intent::before,
+    .map-project-module--intent::after {
+      display: none;
+    }
+
+    .map-project-module--echomotion {
+      --module-color: #b794f4;
+      --x: 82%;
+      top: 446px;
+      width: 204px;
+      min-height: 60px;
+      padding: 10px 16px;
+    }
+
+    .map-project-module--echomotion::before,
+    .map-project-module--echomotion::after {
+      display: none;
     }
 
     .map-project-module-copy {
@@ -1549,6 +1722,43 @@
       color: var(--night);
       background: #fffdf8;
       transform: translate(2px, calc(-50% - 2px));
+    }
+
+    .research-board.is-highlighting-works .map-node {
+      opacity: 0.34;
+      filter: saturate(0.55);
+    }
+
+    .research-board.is-highlighting-works .map-node:hover,
+    .research-board.is-highlighting-works .map-node:focus-visible {
+      opacity: 1;
+      filter: none;
+    }
+
+    .research-board.is-highlighting-works .route-line {
+      opacity: 0.16;
+    }
+
+    .research-board.is-highlighting-works .axis-arrow,
+    .research-board.is-highlighting-works .map-axis {
+      opacity: 0.3;
+    }
+
+    .research-board.is-highlighting-works .map-project-module {
+      z-index: 6;
+      border-color: color-mix(in srgb, var(--module-color), #fff 56%);
+      background-color: color-mix(in srgb, var(--module-color), #101719 62%);
+      box-shadow:
+        0 0 0 2px color-mix(in srgb, var(--module-color), transparent 36%),
+        0 20px 48px color-mix(in srgb, var(--module-color), rgba(0, 0, 0, 0.32) 72%);
+    }
+
+    .research-board.is-highlighting-works .map-project-module--secondary {
+      opacity: 0.92;
+      border-color: color-mix(in srgb, var(--module-color), #fff 36%);
+      box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--module-color), transparent 48%),
+        0 14px 34px color-mix(in srgb, var(--module-color), rgba(0, 0, 0, 0.28) 78%);
     }
 
     @keyframes frameSweep {
@@ -2048,6 +2258,34 @@
       border-color: rgba(100, 44, 91, 0.22);
       background: #9b4b8e;
       box-shadow: 0 12px 34px rgba(100, 44, 91, 0.22);
+    }
+
+    .project-modal-abstract--phase {
+      color: #0d5b4e;
+      background:
+        radial-gradient(circle at 24% 28%, rgba(255, 255, 255, 0.78), transparent 26%),
+        linear-gradient(135deg, #dff5f1, #e4eff4 54%, #e9f2e4);
+    }
+
+    .project-modal-abstract--phase b {
+      color: #fffdf8;
+      border-color: rgba(13, 91, 78, 0.22);
+      background: #0f7b5c;
+      box-shadow: 0 12px 34px rgba(15, 123, 92, 0.22);
+    }
+
+    .project-modal-abstract--memorydp {
+      color: #164b5c;
+      background:
+        radial-gradient(circle at 26% 30%, rgba(255, 255, 255, 0.74), transparent 25%),
+        linear-gradient(135deg, #e2eff4, #e5e8f3 56%, #dff2ec);
+    }
+
+    .project-modal-abstract--memorydp b {
+      color: #fffdf8;
+      border-color: rgba(22, 75, 92, 0.22);
+      background: #1a6b78;
+      box-shadow: 0 12px 34px rgba(26, 107, 120, 0.22);
     }
 
     .project-modal-body {
@@ -2703,7 +2941,7 @@
       }
 
       .research-board {
-        min-height: 1280px;
+        min-height: 1740px;
       }
 
       .research-board.is-spatial {
@@ -2714,8 +2952,9 @@
         transform: perspective(1500px) translate3d(-4px, -18px, 46px) rotateX(3deg) rotateY(-2deg) scale(0.98);
       }
 
-      .research-spatial-toggle {
+      .research-board-controls {
         left: 18px;
+        gap: 8px;
       }
 
       .research-depth-side {
@@ -2810,12 +3049,12 @@
 
       .map-node[data-topic="observe"] {
         --x: 50%;
-        --y: 8%;
+        --y: 6%;
       }
 
       .map-node[data-topic="dynamics"] {
         --x: 50%;
-        --y: 43%;
+        --y: 41%;
       }
 
       .map-node[data-topic="fusion"] {
@@ -2825,28 +3064,65 @@
 
       .map-node[data-topic="action"] {
         --x: 50%;
-        --y: 70%;
+        --y: 67%;
       }
 
       .map-project-module {
         --x: 50%;
-        top: calc(8% + 88px);
+        top: calc(6% + 84px);
         width: min(280px, calc(100% - 72px));
+      }
+
+      .map-project-module--secondary {
+        --x: 50%;
+        top: calc(6% + 174px);
+        width: min(248px, calc(100% - 92px));
+      }
+
+      .map-project-module--bridge {
+        --x: 50%;
+        top: calc(6% + 276px);
+        width: min(280px, calc(100% - 72px));
+        transform: translate(-50%, -50%);
+      }
+
+      .map-project-module--incremental {
+        --x: 50%;
+        top: calc(50% - 30px);
+        width: min(260px, calc(100% - 72px));
+        transform: translateX(-50%);
+      }
+
+      .map-project-module--incremental:hover,
+      .map-project-module--incremental:focus-visible {
+        transform: translateX(-50%) translateY(-4px);
       }
 
       .map-project-module[data-project="autospeed"] {
         --x: 50%;
-        top: calc(70% + 88px);
+        top: calc(67% + 88px);
       }
 
       .map-project-module[data-project="lam"] {
         --x: 50%;
-        top: calc(56% - 36px);
+        top: calc(57% - 36px);
       }
 
       .map-project-module--upcoming {
         --x: 50%;
-        top: calc(70% + 186px);
+        top: calc(67% + 186px);
+      }
+
+      .map-project-module--echomotion {
+        --x: 50%;
+        top: calc(67% + 296px);
+        width: min(260px, calc(100% - 72px));
+      }
+
+      .map-project-module--intent {
+        --x: 50%;
+        top: calc(67% + 388px);
+        width: min(300px, calc(100% - 56px));
       }
 
       .map-project-module--upcoming::before {
@@ -3428,7 +3704,8 @@
       box-shadow: 0 34px 90px rgba(24, 32, 29, 0.14), 0 0 0 1px rgba(15, 123, 92, 0.06);
     }
 
-    [data-theme="light"] .research-spatial-toggle {
+    [data-theme="light"] .research-spatial-toggle,
+    [data-theme="light"] .research-works-toggle {
       color: #0f6f55;
       border-color: rgba(15, 123, 92, 0.28);
       background: rgba(255, 253, 248, 0.96);
@@ -3436,10 +3713,17 @@
     }
 
     [data-theme="light"] .research-spatial-toggle:hover,
-    [data-theme="light"] .research-spatial-toggle:focus-visible {
+    [data-theme="light"] .research-spatial-toggle:focus-visible,
+    [data-theme="light"] .research-works-toggle:hover,
+    [data-theme="light"] .research-works-toggle:focus-visible,
+    [data-theme="light"] .research-board.is-highlighting-works .research-works-toggle {
       color: #fffdf8;
       border-color: #0f7b5c;
       background: #0f7b5c;
+    }
+
+    [data-theme="light"] .research-board.is-highlighting-works .research-works-toggle {
+      box-shadow: 0 12px 28px rgba(15, 123, 92, 0.28);
     }
 
     [data-theme="light"] .research-depth-side,
@@ -3582,11 +3866,55 @@
       box-shadow: 0 12px 30px rgba(24, 32, 29, 0.08);
     }
 
+    [data-theme="light"] .map-project-module--intent {
+      background: rgba(247, 244, 237, 0.86);
+      border-color: rgba(24, 32, 29, 0.14);
+      box-shadow: 0 8px 20px rgba(24, 32, 29, 0.05);
+    }
+
+    [data-theme="light"] .map-project-module--secondary {
+      border-color: color-mix(in srgb, var(--module-color), transparent 58%);
+      background:
+        linear-gradient(90deg, color-mix(in srgb, var(--module-color), transparent 90%) 1px, transparent 1px),
+        color-mix(in srgb, var(--module-color), #fffdf8 92%);
+      box-shadow: 0 8px 20px rgba(24, 32, 29, 0.05);
+      opacity: 0.82;
+    }
+
+    [data-theme="light"] .map-project-module--secondary strong {
+      color: rgba(24, 32, 29, 0.84);
+    }
+
+    [data-theme="light"] .map-project-module--secondary .map-project-label {
+      color: color-mix(in srgb, var(--module-color), #18201d 18%);
+    }
+
+    [data-theme="light"] .map-project-module--secondary:hover,
+    [data-theme="light"] .map-project-module--secondary:focus-visible {
+      opacity: 1;
+    }
+
     [data-theme="light"] .map-project-module:hover,
     [data-theme="light"] .map-project-module:focus-visible {
       border-color: color-mix(in srgb, var(--module-color), #18201d 18%);
       background-color: color-mix(in srgb, var(--module-color), #fffdf8 76%);
       box-shadow: 0 18px 42px color-mix(in srgb, var(--module-color), rgba(24, 32, 29, 0.16) 78%);
+    }
+
+    [data-theme="light"] .research-board.is-highlighting-works .map-project-module {
+      border-color: color-mix(in srgb, var(--module-color), #18201d 22%);
+      background-color: color-mix(in srgb, var(--module-color), #fffdf8 74%);
+      box-shadow:
+        0 0 0 2px color-mix(in srgb, var(--module-color), transparent 36%),
+        0 18px 42px color-mix(in srgb, var(--module-color), rgba(24, 32, 29, 0.22) 72%);
+    }
+
+    [data-theme="light"] .research-board.is-highlighting-works .map-project-module--secondary {
+      opacity: 0.92;
+      border-color: color-mix(in srgb, var(--module-color), #18201d 10%);
+      box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--module-color), transparent 48%),
+        0 12px 28px color-mix(in srgb, var(--module-color), rgba(24, 32, 29, 0.16) 78%);
     }
 
     [data-theme="light"] .map-project-label {
@@ -3820,7 +4148,8 @@
       .latent-region,
       .foundation-base,
       .research-spatial-toggle,
-      .research-spatial-toggle svg {
+      .research-spatial-toggle svg,
+      .research-works-toggle {
         transition-duration: 0.01ms !important;
       }
     }
@@ -3916,14 +4245,22 @@
 
         <div class="research-board" data-i18n-aria="nav.research" aria-label="Research map">
           <span class="research-frame-glow" aria-hidden="true"></span>
-          <button class="research-spatial-toggle" type="button" aria-expanded="false" aria-controls="research-space-details" data-i18n-aria="research.spatial.toggle" aria-label="Toggle the skill latent dimension">
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-              <path d="m12 3 8 4.5-8 4.5-8-4.5L12 3Z"></path>
-              <path d="m4 7.5 8 4.5 8-4.5M4 12l8 4.5 8-4.5M4 16.5 12 21l8-4.5"></path>
-            </svg>
-            <span class="toggle-open" data-i18n="research.spatial.open">Unfold skill latent</span>
-            <span class="toggle-close" data-i18n="research.spatial.close">Return to 2D</span>
-          </button>
+          <div class="research-board-controls">
+            <button class="research-spatial-toggle" type="button" aria-expanded="false" aria-controls="research-space-details" data-i18n-aria="research.spatial.toggle" aria-label="Toggle the skill latent dimension">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m12 3 8 4.5-8 4.5-8-4.5L12 3Z"></path>
+                <path d="m4 7.5 8 4.5 8-4.5M4 12l8 4.5 8-4.5M4 16.5 12 21l8-4.5"></path>
+              </svg>
+              <span class="toggle-open" data-i18n="research.spatial.open">Unfold skill latent</span>
+              <span class="toggle-close" data-i18n="research.spatial.close">Return to 2D</span>
+            </button>
+            <button class="research-works-toggle" type="button" aria-pressed="false" data-i18n-aria="research.works.toggle" aria-label="Highlight research works on the map">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"></path>
+              </svg>
+              <span data-i18n="research.works.label">Works</span>
+            </button>
+          </div>
 
           <div id="research-space-details" class="research-depth-geometry" aria-hidden="true">
             <span class="research-depth-side"></span>
@@ -3978,19 +4315,34 @@
           <span class="axis-arrow y" aria-hidden="true"></span>
           <span class="map-axis axis-x" data-i18n="research.axis">Representation Flow</span>
 
-          <svg class="map-lines" viewBox="0 0 1000 620" preserveAspectRatio="none" aria-hidden="true">
+          <svg class="map-lines" viewBox="0 0 1000 740" preserveAspectRatio="none" aria-hidden="true">
             <defs>
               <marker id="latent-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
                 <path d="M0 0 L8 4 L0 8 Z" fill="#8ccf74"></path>
               </marker>
+              <marker id="intent-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0 0 L8 4 L0 8 Z" fill="#9b87f5"></path>
+              </marker>
             </defs>
-            <path class="route-line" data-route="observe dynamics action" stroke="#15cdbc" d="M180 214 C270 235 370 270 460 273 S680 250 780 214"></path>
-            <path class="route-line" data-route="observe dynamics fusion" stroke="#dc6d4f" d="M158 206 C270 150 400 118 520 118"></path>
-            <path class="route-line secondary" data-route="dynamics fusion action" stroke="#72b8d6" d="M458 276 C470 220 488 160 520 118 C630 118 710 160 786 212"></path>
-            <path class="route-line secondary" data-route="observe latent" stroke="#8ccf74" marker-end="url(#latent-arrow)" d="M180 240 C260 330 330 410 405 446"></path>
-            <path class="route-line secondary" data-route="dynamics latent" stroke="#8ccf74" marker-end="url(#latent-arrow)" d="M460 300 C465 350 485 390 500 410"></path>
-            <path class="route-line" data-route="latent action" stroke="#8ccf74" marker-end="url(#latent-arrow)" d="M635 446 C720 420 740 300 780 240"></path>
+            <path class="route-line" data-route="observe dynamics action" stroke="#15cdbc" d="M150 222 C240 241 420 278 510 296 C630 302 725 266 820 222"></path>
+            <path class="route-line" data-route="observe dynamics fusion phase" stroke="#dc6d4f" d="M150 212 C265 152 395 118 520 118"></path>
+            <path class="route-line secondary" data-route="dynamics fusion action" stroke="#72b8d6" d="M508 296 C512 228 516 165 520 118 C640 118 735 160 820 220"></path>
+            <path class="route-line secondary" data-route="observe latent" stroke="#8ccf74" marker-end="url(#latent-arrow)" d="M150 248 C240 345 320 426 405 466"></path>
+            <path class="route-line secondary" data-route="observe latent incremental" stroke="#4cc39b" marker-end="url(#latent-arrow)" d="M265 344 C315 362 360 398 405 456"></path>
+            <path class="route-line secondary" data-route="dynamics latent" stroke="#8ccf74" marker-end="url(#latent-arrow)" d="M510 326 C512 368 516 402 518 428"></path>
+            <path class="route-line" data-route="latent action" stroke="#8ccf74" marker-end="url(#latent-arrow)" d="M635 466 C730 440 770 324 820 248"></path>
+            <path class="route-line secondary" data-route="dynamics intent" stroke="#9b87f5" marker-end="url(#intent-arrow)" d="M455 352 C375 405 365 510 420 568"></path>
+            <path class="route-line secondary" data-route="latent intent" stroke="#9b87f5" marker-end="url(#intent-arrow)" d="M520 502 L520 568"></path>
+            <path class="route-line secondary route-line--radiate" data-route="intent" stroke="#9b87f5" d="M310 572 C195 530 120 420 130 286"></path>
+            <path class="route-line secondary route-line--radiate" data-route="intent" stroke="#9b87f5" d="M730 572 C845 528 890 415 845 286"></path>
           </svg>
+
+          <div class="map-project-module map-project-module--static map-project-module--incremental" data-topic="incremental" tabindex="0">
+            <span class="map-project-module-copy">
+              <span class="map-project-label" data-i18n="map.incremental.label">Perception</span>
+              <strong data-i18n="map.incremental.title">Incremental Perception</strong>
+            </span>
+          </div>
 
           <article class="map-node" data-topic="observe" tabindex="0">
             <span class="node-core" aria-hidden="true">
@@ -4006,6 +4358,22 @@
             <span class="map-project-module-copy">
               <span class="map-project-label">PAM</span>
               <strong data-i18n="map.pam.title">Adaptive Memory Recoding</strong>
+            </span>
+            <span class="map-project-arrow" aria-hidden="true">↗</span>
+          </button>
+
+          <button class="map-project-module map-project-module--secondary" type="button" data-topic="observe" data-project="memorydp" aria-haspopup="dialog" data-i18n-aria="map.memorydp.aria" aria-label="Open MemoryDP project details">
+            <span class="map-project-module-copy">
+              <span class="map-project-label">MemoryDP</span>
+              <strong data-i18n="map.memorydp.title">Memory-Augmented Diffusion Policy</strong>
+            </span>
+            <span class="map-project-arrow" aria-hidden="true">↗</span>
+          </button>
+
+          <button class="map-project-module map-project-module--bridge" type="button" data-topic="phase" data-project="phase" aria-haspopup="dialog" data-i18n-aria="map.phase.aria" aria-label="Open PHASE project details">
+            <span class="map-project-module-copy">
+              <span class="map-project-label">PHASE</span>
+              <strong data-i18n="map.phase.title">Refreshing Perception</strong>
             </span>
             <span class="map-project-arrow" aria-hidden="true">↗</span>
           </button>
@@ -4064,6 +4432,20 @@
             </span>
             <span class="map-project-arrow" aria-hidden="true">↗</span>
           </button>
+
+          <div class="map-project-module map-project-module--static map-project-module--echomotion" data-topic="action" tabindex="0">
+            <span class="map-project-module-copy">
+              <span class="map-project-label" data-i18n="map.echomotion.label">Twin Semantics</span>
+              <strong data-i18n="map.echomotion.title">Echomotion</strong>
+            </span>
+          </div>
+
+          <div class="map-project-module map-project-module--static map-project-module--intent" data-topic="intent" tabindex="0">
+            <span class="map-project-module-copy">
+              <span class="map-project-label" data-i18n="map.intent.label">Intent</span>
+              <strong data-i18n="map.intent.title">Intent Learning</strong>
+            </span>
+          </div>
           </div>
         </div>
       </div>
@@ -4112,11 +4494,31 @@
 
           <button class="project-tile theme-gold" type="button" data-project="lam" aria-haspopup="dialog">
             <span class="project-tile-copy">
-              <span class="project-eyebrow" data-i18n="tile.lam.eyebrow">IJCV · Under Review</span>
+              <span class="project-eyebrow" data-i18n="tile.lam.eyebrow">ICLR · Accepted · Co-Lead</span>
               <strong data-i18n="map.lam.title">What Matters for Latent Actions?</strong>
               <span data-i18n="tile.lam.desc">A controlled study of the choices that actually improve robot learning.</span>
             </span>
             <span class="project-tile-metric" data-i18n="tile.lam.metric">41 designs · 59M frames</span>
+            <span class="project-open" aria-hidden="true">↗</span>
+          </button>
+
+          <button class="project-tile theme-green" type="button" data-project="phase" aria-haspopup="dialog">
+            <span class="project-tile-copy">
+              <span class="project-eyebrow" data-i18n="tile.phase.eyebrow">arXiv 2026 · Co-First Author</span>
+              <strong>PHASE</strong>
+              <span data-i18n="tile.phase.desc">History-aware perception that modulates visual tokens for memory-dependent manipulation.</span>
+            </span>
+            <span class="project-tile-metric" data-i18n="tile.phase.metric">77.1% RMBench · +52.5 pp real</span>
+            <span class="project-open" aria-hidden="true">↗</span>
+          </button>
+
+          <button class="project-tile theme-green" type="button" data-project="memorydp" aria-haspopup="dialog">
+            <span class="project-tile-copy">
+              <span class="project-eyebrow" data-i18n="tile.memorydp.eyebrow">IEEE RA-L · Accepted</span>
+              <strong>MemoryDP</strong>
+              <span data-i18n="tile.memorydp.desc">Memory-augmented causal diffusion policy with anchor, working, and episodic stores.</span>
+            </span>
+            <span class="project-tile-metric" data-i18n="tile.memorydp.metric">96.8% SABench · 88.2% real</span>
             <span class="project-open" aria-hidden="true">↗</span>
           </button>
 
@@ -4163,13 +4565,28 @@
             </li>
             <li class="reference-item">
               <span class="reference-index">03</span>
-              <p class="reference-citation">X. Bu<sup class="cofirst-mark">*</sup>, <strong>Q. Hu<sup class="cofirst-mark">*</sup></strong>, L. Zhou, L. Zhang, Y. Tang, Z. Liu, X. Tao, Z. Ma, Q. Huang, C. Tang, H. Wang, J. Zhang, J. Ma, H. Ye, W. Li, and X. Hao, “What Matters for Latent Actions in Robot Learning,” <em>arXiv preprint arXiv:2608.19613</em>, 2026.<span class="reference-note"><sup class="cofirst-mark">*</sup> <span data-i18n="ref.equal">Equal contribution.</span></span></p>
+              <p class="reference-citation">X. Bu<sup class="cofirst-mark">*</sup>, <strong>Q. Hu<sup class="cofirst-mark">*</sup></strong>, L. Zhou, L. Zhang, Y. Tang, Z. Liu, X. Tao, Z. Ma, Q. Huang, C. Tang, H. Wang, J. Zhang, J. Ma, H. Ye, W. Li, and X. Hao, “What Matters for Latent Actions in Robot Learning,” in <em>International Conference on Learning Representations (ICLR)</em>, accepted. arXiv:2608.19613.<span class="reference-note"><sup class="cofirst-mark">*</sup> <span data-i18n="ref.equal">Equal contribution.</span></span></p>
               <a class="reference-link" href="https://arxiv.org/abs/2608.19613" target="_blank" rel="noreferrer">arXiv ↗</a>
             </li>
             <li class="reference-item">
               <span class="reference-index">04</span>
+              <p class="reference-citation">Z. Yang<sup class="cofirst-mark">*</sup>, <strong>Q. Hu<sup class="cofirst-mark">*</sup></strong>, W. Zhang<sup class="cofirst-mark">*</sup>, B. Wu, S. Yuan, H. Huang, B. Niu, Z. Li, M. Liu, Z. He, J. Zhao, and W. Ding, “PHASE: History-Aware Perception for Memory-Dependent Robot Manipulation,” <em>arXiv preprint arXiv:2612.24579</em>, 2026.<span class="reference-note"><sup class="cofirst-mark">*</sup> <span data-i18n="ref.equal">Equal contribution.</span></span></p>
+              <a class="reference-link" href="https://arxiv.org/abs/2612.24579" target="_blank" rel="noreferrer">arXiv ↗</a>
+            </li>
+            <li class="reference-item">
+              <span class="reference-index">05</span>
+              <p class="reference-citation">Z. Yang, <strong>Q. Hu</strong>, K. Wu, Z. Qiu, S. Yuan, J. Zhao, and W. Ding, “MemoryDP: Memory-Augmented Causal Diffusion Policy for State-Ambiguous Manipulation,” <em>IEEE Robotics and Automation Letters</em>, accepted, 2026. arXiv:2612.20459.</p>
+              <a class="reference-link" href="https://arxiv.org/abs/2612.20459" target="_blank" rel="noreferrer">arXiv ↗</a>
+            </li>
+            <li class="reference-item">
+              <span class="reference-index">06</span>
               <p class="reference-citation">K. Zhang, T. Niu, T. Liu, C. Guo, Z. Xu, <strong>Q. Hu</strong>, and W. Ding, “DiffuView: Multi-View Diffusion Pretraining for 3D Aware Robotic Manipulation,” in <em>Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)</em>, 2026, pp. 23601–23611.</p>
               <a class="reference-link" href="https://openaccess.thecvf.com/content/CVPR2026/html/Zhang_DiffuView_Multi-View_Diffusion_Pretraining_for_3D_Aware_Robotic_Manipulation_CVPR_2026_paper.html" target="_blank" rel="noreferrer">CVF ↗</a>
+            </li>
+            <li class="reference-item">
+              <span class="reference-index">07</span>
+              <p class="reference-citation">J. Wei, S. Yuan, P. Li, <strong>Q. Hu</strong>, Z. Gan, and W. Ding, “OccLLaMA: An Occupancy-Language-Action Generative World Model for Autonomous Driving,” in <em>IEEE International Conference on Robotics and Automation (ICRA)</em>, 2026. arXiv:2409.03272.</p>
+              <a class="reference-link" href="https://arxiv.org/abs/2409.03272" target="_blank" rel="noreferrer">arXiv ↗</a>
             </li>
           </ol>
         </section>
@@ -4308,7 +4725,7 @@
     <article class="project-detail-view">
       <img class="project-modal-image" src="assets/latent-actions-overview.png" data-i18n-alt="lam.alt" alt="Unified three-stage latent action study">
       <div class="project-modal-body">
-        <p class="project-modal-kicker" data-i18n="lam.kicker">IJCV · Under Review · Co-Lead</p>
+        <p class="project-modal-kicker" data-i18n="lam.kicker">ICLR · Accepted · Co-Lead</p>
         <h2 id="project-dialog-title" data-i18n="lam.title">What Matters for Latent Actions in Robot Learning?</h2>
         <p class="project-modal-summary" data-i18n="lam.summary">A large-scale empirical study that puts fragmented latent-action methods into one controlled framework, separating what genuinely improves downstream manipulation from what merely looks promising in representation space.</p>
         <div class="project-modal-metrics">
@@ -4321,6 +4738,48 @@
           <div><h3 data-i18n="modal.contrib">My contribution</h3><p data-i18n="lam.contrib">Co-led the systematic study across LIBERO, LIBERO-Plus, RoboTwin 2.0, and a real Franka robot. Results show that 32-dimensional latent actions and reconstruction-based proxies provide strong practical starting points.</p></div>
         </div>
         <div class="project-modal-links"><a href="https://carldegio.github.io/latent_action.github.io/" target="_blank" rel="noreferrer" data-i18n="link.page">Project Page ↗</a><a href="https://arxiv.org/abs/2608.19613" target="_blank" rel="noreferrer" data-i18n="link.paper">Paper ↗</a></div>
+      </div>
+    </article>
+  </template>
+
+  <template id="project-phase">
+    <article class="project-detail-view">
+      <div class="project-modal-abstract project-modal-abstract--phase" aria-hidden="true"><span data-i18n="phase.cache">HISTORY CACHE</span><i></i><b>PHASE</b><i></i><span data-i18n="phase.perception">PERCEPTION</span></div>
+      <div class="project-modal-body">
+        <p class="project-modal-kicker" data-i18n="phase.kicker">arXiv 2026 · Co-First Author</p>
+        <h2 id="project-dialog-title" data-i18n="phase.title">PHASE: History-Aware Perception for Memory-Dependent Manipulation</h2>
+        <p class="project-modal-summary" data-i18n="phase.summary">PHASE treats memory as a context for perception rather than appending raw history tokens to a planner. A frozen auxiliary encoder caches past observations and applies residual modulation directly to the host policy's visual tokens without altering its architecture.</p>
+        <div class="project-modal-metrics">
+          <div><strong>77.1%</strong><span data-i18n-html="phase.m1">RMBench SOTA<br>annotation-free VLA</span></div>
+          <div><strong>+52.5 pp</strong><span data-i18n-html="phase.m2">real xArm7 gain<br>20.0% → 72.5%</span></div>
+          <div><strong>+0.3%</strong><span data-i18n-html="phase.m3">trainable params<br>added to X-VLA</span></div>
+        </div>
+        <div class="project-modal-columns">
+          <div><h3 data-i18n="modal.core">Core design</h3><p data-i18n="phase.core">Inspired by one-shot perceptual learning, PHASE encodes history once into a compact cache using a frozen auxiliary encoder. The current frame reads from this cache to residually modulate visual tokens in a single-stage training setup with no extra losses or annotations.</p></div>
+          <div><h3 data-i18n="modal.contrib">My contribution</h3><p data-i18n="phase.contrib">Co-first authored the study, evaluating across RMBench, RoboTwin 2.0 (50 tasks), LIBERO-ICL, and 4 real-world xArm7 memory-dependent tasks while showing consistent gains across VLA and WAM backbones.</p></div>
+        </div>
+        <div class="project-modal-links"><a href="https://phase-policy.github.io" target="_blank" rel="noreferrer" data-i18n="link.page">Project Page ↗</a><a href="https://arxiv.org/abs/2612.24579" target="_blank" rel="noreferrer" data-i18n="link.paper">Paper ↗</a><a href="https://github.com/PHASE-Policy/PHASE" target="_blank" rel="noreferrer" data-i18n="link.code">Code ↗</a></div>
+      </div>
+    </article>
+  </template>
+
+  <template id="project-memorydp">
+    <article class="project-detail-view">
+      <div class="project-modal-abstract project-modal-abstract--memorydp" aria-hidden="true"><span data-i18n="memorydp.store">MULTI-STORE MEMORY</span><i></i><b>MemoryDP</b><i></i><span data-i18n="memorydp.diffusion">CAUSAL DIFFUSION</span></div>
+      <div class="project-modal-body">
+        <p class="project-modal-kicker" data-i18n="memorydp.kicker">IEEE Robotics and Automation Letters · Accepted</p>
+        <h2 id="project-dialog-title" data-i18n="memorydp.title">MemoryDP: Memory-Augmented Causal Diffusion Policy</h2>
+        <p class="project-modal-summary" data-i18n="memorydp.summary">MemoryDP equips diffusion policies to resolve non-Markovian state ambiguity by organizing observation history into anchor, working, and episodic memory stores and conditioning causal action denoising on retrieved memory tokens and a historical-action prefix.</p>
+        <div class="project-modal-metrics">
+          <div><strong>96.8%</strong><span data-i18n-html="memorydp.m1">average success<br>on SABench</span></div>
+          <div><strong>80.0%</strong><span data-i18n-html="memorydp.m2">average success<br>on RMBench</span></div>
+          <div><strong>88.2%</strong><span data-i18n-html="memorydp.m3">real-robot RGB-only<br>average success</span></div>
+        </div>
+        <div class="project-modal-columns">
+          <div><h3 data-i18n="modal.core">Core design</h3><p data-i18n="memorydp.core">Separates long-horizon context into complementary anchor, working, and episodic memory banks, paired with a historical-action prefix for causally consistent denoising. Introduces SABench for controlled evaluation of recurring visual states without shortcut cues.</p></div>
+          <div><h3 data-i18n="modal.contrib">My contribution</h3><p data-i18n="memorydp.contrib">Second author, contributing to the memory-augmented policy formulation, benchmark evaluation across SABench and RMBench, and real-world AgileX Piper manipulation experiments.</p></div>
+        </div>
+        <div class="project-modal-links"><a href="https://memorydp.github.io/" target="_blank" rel="noreferrer" data-i18n="link.page">Project Page ↗</a><a href="https://arxiv.org/abs/2612.20459" target="_blank" rel="noreferrer" data-i18n="link.paper">Paper ↗</a><a href="https://github.com/MemoryDP/MemoryDP" target="_blank" rel="noreferrer" data-i18n="link.code">Code ↗</a></div>
       </div>
     </article>
   </template>
@@ -4383,7 +4842,13 @@
 
       const nodes = Array.from(board.querySelectorAll(".map-node, .map-project-module"));
       const spatialToggle = board.querySelector(".research-spatial-toggle");
+      const worksToggle = board.querySelector(".research-works-toggle");
       const spatialDetails = board.querySelector(".research-depth-geometry");
+
+      const setWorksHighlight = (isHighlighted) => {
+        board.classList.toggle("is-highlighting-works", isHighlighted);
+        worksToggle?.setAttribute("aria-pressed", String(isHighlighted));
+      };
 
       const setSpatialState = (isExpanded) => {
         board.classList.toggle("is-spatial", isExpanded);
@@ -4417,8 +4882,13 @@
         toggleSpatialState();
       });
 
+      worksToggle?.addEventListener("click", (event) => {
+        event.stopPropagation();
+        setWorksHighlight(!board.classList.contains("is-highlighting-works"));
+      });
+
       board.addEventListener("click", (event) => {
-        if (event.target.closest("button, a, .map-node, .latent-regions, .foundation-base")) {
+        if (event.target.closest("button, a, .map-node, .map-project-module, .latent-regions, .foundation-base")) {
           return;
         }
 
@@ -4570,6 +5040,8 @@
           "research.spatial.toggle": "Toggle the skill latent dimension",
           "research.spatial.open": "Unfold skill latent",
           "research.spatial.close": "Return to 2D",
+          "research.works.toggle": "Highlight research works on the map",
+          "research.works.label": "Works",
           "research.spatial.dimension": "Skill latent",
           "research.spatial.space": "Unified Logic Space",
           "research.foundation.eyebrow": "Foundation Model",
@@ -4597,6 +5069,10 @@
           "node.action.detail": "Translates representations into policy choices and predictive outputs.",
           "map.pam.aria": "Open PAM project details",
           "map.pam.title": "Adaptive Memory Recoding",
+          "map.memorydp.aria": "Open MemoryDP project details",
+          "map.memorydp.title": "Memory-Augmented Diffusion Policy",
+          "map.phase.aria": "Open PHASE project details",
+          "map.phase.title": "Refreshing Perception",
           "map.tcla.aria": "Open TCLA project details",
           "map.tcla.title": "Action Representation Learning",
           "map.tcla.status": "To be refreshed",
@@ -4605,6 +5081,12 @@
           "map.lam.aria": "Open latent-action project details",
           "map.lam.label": "Latent Actions",
           "map.lam.title": "What Matters for Latent Actions?",
+          "map.incremental.label": "Perception",
+          "map.incremental.title": "Incremental Perception",
+          "map.intent.label": "Intent",
+          "map.intent.title": "Intent Learning",
+          "map.echomotion.label": "Twin Semantics",
+          "map.echomotion.title": "Echomotion",
           "projects.kicker": "Selected Research",
           "projects.title": "Project List",
           "tile.pam.eyebrow": "IEEE RA-L · Lead Project",
@@ -4616,9 +5098,15 @@
           "tile.tcla.eyebrow": "To Be Refreshed",
           "tile.tcla.desc": "Self-supervised action representations for faster, stronger robot-policy learning.",
           "tile.tcla.metric": "fewer steps, higher SR",
-          "tile.lam.eyebrow": "IJCV · Under Review",
+          "tile.lam.eyebrow": "ICLR · Accepted · Co-Lead",
           "tile.lam.desc": "A controlled study of the choices that actually improve robot learning.",
           "tile.lam.metric": "41 designs · 59M frames",
+          "tile.phase.eyebrow": "arXiv 2026 · Co-First Author",
+          "tile.phase.desc": "History-aware perception that modulates visual tokens for memory-dependent manipulation.",
+          "tile.phase.metric": "77.1% RMBench · +52.5 pp real",
+          "tile.memorydp.eyebrow": "IEEE RA-L · Accepted",
+          "tile.memorydp.desc": "Memory-augmented causal diffusion policy with anchor, working, and episodic stores.",
+          "tile.memorydp.metric": "96.8% SABench · 88.2% real",
           "tile.diffuview.desc": "3D-aware representations through multi-view diffusion pretraining.",
           "tile.diffuview.metric": "Nearly +20% under view shifts",
           "tile.bpp.eyebrow": "NeurIPS 2026 · Under Review",
@@ -4684,7 +5172,7 @@
           "tcla.m3": "relative gain for<br>Flow Matching Policy",
           "tcla.note": "Project materials and manuscript details will be refreshed following public release.",
           "lam.alt": "Unified three-stage latent action study",
-          "lam.kicker": "IJCV · Under Review · Co-Lead",
+          "lam.kicker": "ICLR · Accepted · Co-Lead",
           "lam.title": "What Matters for Latent Actions in Robot Learning?",
           "lam.summary": "A large-scale empirical study that puts fragmented latent-action methods into one controlled framework, separating what genuinely improves downstream manipulation from what merely looks promising in representation space.",
           "lam.m1": "LAM design<br>choices",
@@ -4692,6 +5180,26 @@
           "lam.m3": "video frames in<br>scaling studies",
           "lam.core": "A unified three-stage pipeline standardizes representation pretraining, VLM mid-training, and policy post-training. It compares modeling paradigms, objectives, regularization, latent dimensions, and integration strategies.",
           "lam.contrib": "Co-led the systematic study across LIBERO, LIBERO-Plus, RoboTwin 2.0, and a real Franka robot. Results show that 32-dimensional latent actions and reconstruction-based proxies provide strong practical starting points.",
+          "phase.cache": "HISTORY CACHE",
+          "phase.perception": "PERCEPTION",
+          "phase.kicker": "arXiv 2026 · Co-First Author",
+          "phase.title": "PHASE: History-Aware Perception for Memory-Dependent Manipulation",
+          "phase.summary": "PHASE treats memory as a context for perception rather than appending raw history tokens to a planner. A frozen auxiliary encoder caches past observations and applies residual modulation directly to the host policy's visual tokens without altering its architecture.",
+          "phase.m1": "RMBench SOTA<br>annotation-free VLA",
+          "phase.m2": "real xArm7 gain<br>20.0% → 72.5%",
+          "phase.m3": "trainable params<br>added to X-VLA",
+          "phase.core": "Inspired by one-shot perceptual learning, PHASE encodes history once into a compact cache using a frozen auxiliary encoder. The current frame reads from this cache to residually modulate visual tokens in a single-stage training setup with no extra losses or annotations.",
+          "phase.contrib": "Co-first authored the study, evaluating across RMBench, RoboTwin 2.0 (50 tasks), LIBERO-ICL, and 4 real-world xArm7 memory-dependent tasks while showing consistent gains across VLA and WAM backbones.",
+          "memorydp.store": "MULTI-STORE MEMORY",
+          "memorydp.diffusion": "CAUSAL DIFFUSION",
+          "memorydp.kicker": "IEEE Robotics and Automation Letters · Accepted",
+          "memorydp.title": "MemoryDP: Memory-Augmented Causal Diffusion Policy",
+          "memorydp.summary": "MemoryDP equips diffusion policies to resolve non-Markovian state ambiguity by organizing observation history into anchor, working, and episodic memory stores and conditioning causal action denoising on retrieved memory tokens and a historical-action prefix.",
+          "memorydp.m1": "average success<br>on SABench",
+          "memorydp.m2": "average success<br>on RMBench",
+          "memorydp.m3": "real-robot RGB-only<br>average success",
+          "memorydp.core": "Separates long-horizon context into complementary anchor, working, and episodic memory banks, paired with a historical-action prefix for causally consistent denoising. Introduces SABench for controlled evaluation of recurring visual states without shortcut cues.",
+          "memorydp.contrib": "Second author, contributing to the memory-augmented policy formulation, benchmark evaluation across SABench and RMBench, and real-world AgileX Piper manipulation experiments.",
           "diffuview.alt": "DiffuView multi-view diffusion pretraining method",
           "diffuview.kicker": "CVPR 2026 · Published",
           "diffuview.title": "DiffuView: Multi-View Diffusion Pretraining",
@@ -4738,6 +5246,8 @@
           "research.spatial.toggle": "切换技能潜变量维度",
           "research.spatial.open": "展开技能潜变量",
           "research.spatial.close": "回到平面",
+          "research.works.toggle": "高亮地图中的研究工作",
+          "research.works.label": "Works",
           "research.spatial.dimension": "技能潜变量",
           "research.spatial.space": "统一逻辑空间",
           "research.foundation.eyebrow": "基础模型",
@@ -4765,6 +5275,10 @@
           "node.action.detail": "把表征变成策略选择和预测输出。",
           "map.pam.aria": "打开 PAM 项目详情",
           "map.pam.title": "自适应记忆重编码",
+          "map.memorydp.aria": "打开 MemoryDP 项目详情",
+          "map.memorydp.title": "记忆增强扩散策略",
+          "map.phase.aria": "打开 PHASE 项目详情",
+          "map.phase.title": "即时经验",
           "map.tcla.aria": "打开 TCLA 项目详情",
           "map.tcla.title": "通用动作表征预训练",
           "map.tcla.status": "待更新",
@@ -4773,6 +5287,12 @@
           "map.lam.aria": "打开潜在动作项目详情",
           "map.lam.label": "潜在动作",
           "map.lam.title": "潜在动作究竟取决于什么？",
+          "map.incremental.label": "感知",
+          "map.incremental.title": "增量感知",
+          "map.intent.label": "意图",
+          "map.intent.title": "意图学习",
+          "map.echomotion.label": "Echomotion",
+          "map.echomotion.title": "孪生语义",
           "projects.kicker": "精选研究",
           "projects.title": "把研究落到实处。",
           "tile.pam.eyebrow": "IEEE RA-L · 已发表",
@@ -4784,9 +5304,15 @@
           "tile.tcla.eyebrow": "待更新",
           "tile.tcla.desc": "自监督动作表征，让机器人策略学得更快、更强。",
           "tile.tcla.metric": "更少的步数获得更佳表现",
-          "tile.lam.eyebrow": "IJCV · 审稿中",
+          "tile.lam.eyebrow": "ICLR · 已接收 · 共同主导",
           "tile.lam.desc": "一项受控研究：哪些选择真正能提升机器人学习。",
           "tile.lam.metric": "41 种设计 · 5900 万帧",
+          "tile.phase.eyebrow": "arXiv 2026 · 共同一作",
+          "tile.phase.desc": "将记忆融入视觉感知，通过历史调制解决记忆依赖操作。",
+          "tile.phase.metric": "RMBench 77.1% · 真机 +52.5 pp",
+          "tile.memorydp.eyebrow": "IEEE RA-L · 已接收",
+          "tile.memorydp.desc": "融合锚点、工作与情景记忆的因果扩散操作策略。",
+          "tile.memorydp.metric": "SABench 96.8% · 真机 88.2%",
           "tile.diffuview.desc": "用多视角扩散预训练得到三维感知表征。",
           "tile.diffuview.metric": "视角变化下接近 +20%",
           "tile.bpp.eyebrow": "NeurIPS 2026 · 审稿中",
@@ -4852,7 +5378,7 @@
           "tcla.m3": "Flow Matching Policy<br>的相对提升",
           "tcla.note": "项目材料和文稿细节会在公开发布后更新。",
           "lam.alt": "统一的三阶段潜在动作研究",
-          "lam.kicker": "IJCV · 审稿中 · 共同主导",
+          "lam.kicker": "ICLR · 已接收 · 共同主导",
           "lam.title": "机器人学习里，潜在动作究竟取决于什么？",
           "lam.summary": "这是一项大规模实证。它把零散的潜在动作方法放进同一套受控流程，分开两件事：什么真的能提升下游操作，什么只是在表征空间里看上去不错。",
           "lam.m1": "种 LAM<br>设计选择",
@@ -4860,6 +5386,26 @@
           "lam.m3": "帧视频，用于<br>规模实验",
           "lam.core": "统一的三阶段流程把表征预训练、VLM 中期训练和策略后训练对齐，并比较建模范式、目标函数、正则、潜变量维度和接入方式。",
           "lam.contrib": "这项系统研究由我共同主导，覆盖 LIBERO、LIBERO-Plus、RoboTwin 2.0 和真实的 Franka。结果里，32 维潜在动作和基于重建的代理指标是比较稳妥的起点。",
+          "phase.cache": "历史缓存",
+          "phase.perception": "视觉感知",
+          "phase.kicker": "arXiv 2026 · 共同一作",
+          "phase.title": "PHASE：面向记忆依赖操作的历史感知表征",
+          "phase.summary": "PHASE 把记忆当作感知的上下文，而不是把原始历史 token 堆进规划器。冻结的辅助编码器将历史观测缓存起来，并通过残差调制直接作用于宿主策略的视觉 token，无需改动原有架构。",
+          "phase.m1": "RMBench SOTA<br>无标注 VLA",
+          "phase.m2": "真机 xArm7 提升<br>20.0% → 72.5%",
+          "phase.m3": "X-VLA 仅增加<br>的可训练参数",
+          "phase.core": "受人类一次性感知学习启发，PHASE 通过冻结的辅助编码器将历史编码为紧凑缓存，当前帧从中读取信息并对视觉 token 进行残差调制。整个训练单阶段完成，无需额外标注或辅助损失。",
+          "phase.contrib": "作为共同第一作者参与研究，在 RMBench、RoboTwin 2.0（50 个任务）、LIBERO-ICL 以及 4 项真机 xArm7 记忆依赖任务上验证了其对 VLA 和 WAM 骨干的持续增益。",
+          "memorydp.store": "多层记忆库",
+          "memorydp.diffusion": "因果扩散",
+          "memorydp.kicker": "IEEE RA-L · 已接收",
+          "memorydp.title": "MemoryDP：记忆增强的因果扩散策略",
+          "memorydp.summary": "MemoryDP 将观测历史组织为锚点、工作和情景三类记忆库，并在因果动作去噪中联合条件化于检索到的记忆 token 与历史动作前缀，从而解决非马尔可夫状态歧义。",
+          "memorydp.m1": "SABench 基准<br>平均成功率",
+          "memorydp.m2": "RMBench 基准<br>平均成功率",
+          "memorydp.m3": "真机纯 RGB<br>平均成功率",
+          "memorydp.core": "将长时程上下文拆分为互补的锚点、工作与情景记忆库，配合历史动作前缀维持因果一致的去噪过程。同时提出 SABench，用于在不依赖捷径线索的条件下评估视觉状态歧义消解。",
+          "memorydp.contrib": "作为第二作者参与记忆增强策略建模、SABench 与 RMBench 基准评估，以及 AgileX Piper 真机操作实验。",
           "diffuview.alt": "DiffuView 多视角扩散预训练方法",
           "diffuview.kicker": "CVPR 2026 · 已发表",
           "diffuview.title": "DiffuView：多视角扩散预训练",
